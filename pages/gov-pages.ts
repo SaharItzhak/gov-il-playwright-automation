@@ -9,6 +9,8 @@ export class HomePage {
   get search() { return this.page.getByRole('combobox', { name: 'שדה חיפוש' }); }
   get suggestions() { return this.page.getByRole('listbox').filter({ hasText: SPORT_SERVICE }); }
   get sportsSuggestion() { return this.suggestions.getByText(SPORT_SERVICE, { exact: true }); }
+  get servicesMenu() { return this.page.getByRole('button', { name: 'שירותים', exact: true }); }
+  get allServicesLink() { return this.page.getByRole('link', { name: 'לכל השירותים', exact: true }); }
   get clearSearch() { return this.page.getByRole('button', { name: 'יש לנקות שדה חיפוש' }); }
   get ministriesLink() { return this.page.getByRole('link', { name: 'משרדים וגופי ממשל', exact: true }); }
   get loginLink() { return this.page.getByRole('link', { name: 'כניסה לאזור האישי הממשלתי' }); }
@@ -53,6 +55,7 @@ export class DepartmentsPage {
   constructor(readonly page: Page) {}
   get search() { return this.page.getByRole('searchbox', { name: 'חיפוש גופי ממשל' }); }
   get cultureMinistry() { return this.page.getByRole('link', { name: SPORT_MINISTRY, exact: true }); }
+  get resultHeadings() { return this.page.getByRole('article').getByRole('heading', { level: 3 }); }
   get healthMinistry() { return this.page.getByRole('link', { name: 'משרד הבריאות', exact: true }); }
   async expectList() {
     await expect(this.page).toHaveURL(/\/departments\/govil-landing-page(?:[?#]|$)/);
