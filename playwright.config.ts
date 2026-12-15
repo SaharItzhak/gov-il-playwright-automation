@@ -1,9 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const workers = Number(process.env.WORKERS ?? '1');
+if (!Number.isSafeInteger(workers) || workers < 1) {
+  throw new Error('WORKERS must be a positive integer');
+}
+
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: false,
-  workers: 1, // Public production service: keep traffic low.
+  fullyParallel: true,
+  workers, // Conservative default while public site access is blocked; configurable.
   retries: 0, // Surface failures rather than masking them.
   timeout: 60_000,
   expect: { timeout: 15_000 },
