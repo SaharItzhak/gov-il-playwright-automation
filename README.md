@@ -1,38 +1,39 @@
 # Gov.il Playwright Automation
 
-A TypeScript + Playwright read-only regression suite for six public user journeys. The project uses Page Objects, isolated browser contexts, explicit expectations, one worker, and no automatic retries.
+A TypeScript + Playwright read-only regression suite covering seven public user journeys. It uses Page Objects, a typed test fixture, isolated browser contexts, web-first assertions, named steps, one worker and zero retries.
+
+**See [REASONING.md](REASONING.md) for the full risk-based test plan, why each case was chosen, deferred scenarios, design decisions and current execution limitations.**
 
 ## Run locally (Windows / macOS / Linux)
 
 Install Node.js 20+ and Git, then:
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
 npm run typecheck
 npm test
 ```
 
-Use `npm run test:headed` to watch in the browser, `npm run test:ui` for interactive mode, `npm run test:smoke` for the smoke subset, and `npm run report` for the HTML report.
+For initial troubleshooting use `npm run test:headed` to watch in the browser. Use `npm run test:ui` for interactive mode, `npm run test:smoke` for critical smoke flows, and `npm run report` for HTML results. Run one case with `npx playwright test --grep TC04 --headed`.
 
-## Test plan
+## Executable scope
 
-| ID | Scenario | Priority | Expected outcome | Rationale |
-|---|---|---|---|---|
-| TC01 | Search for driving license renewal; select sports result | P0 | Correct service title, description and renewal link | Core search and navigation |
-| TC02 | Open personal area | P0 | Redirect to login.gov.il and ID/password form displayed | Critical integration and explicit assignment requirement |
-| TC03 | Filter directory by Culture and Sport Ministry | P1 | Correct ministry returned; unrelated ministry removed; correct landing page | Independent directory navigation and filtering |
-| TC04 | Enter short ID 123, then blur | P1 | Short-ID validation and disabled submit | Negative form behavior without submitting credentials |
-| TC05 | Check home page core controls | P1 | Search editable, links visible with correct destinations, buttons enabled | Fast smoke check |
-| TC06 | Clear filled search and repeat | P2 | Query cleared, suggestions reset, search works again | UI state regression |
-| TC07 | Successful authenticated login through MFA, if required | P0 / BLOCKED | Authenticated personal area shown | No authorized test identity, environment, or approved MFA mechanism supplied |
+| ID | Priority | Expected outcome |
+|---|---|---|
+| TC01 | P0 | Search leads to the correct sports-driving license renewal service |
+| TC02 | P0 | MyGov leads to the national identity form; empty submission disabled |
+| TC03 | P1 | Directory filtering leads to the correct ministry |
+| TC04 | P1 | Short synthetic IDs of 1, 3 and 8 digits show validation |
+| TC05 | P1 | Essential home controls and services menu are usable |
+| TC06 | P2 | Clear query and search again |
+| TC08 | P1 | Nonexistent directory query returns no results; clearing restores results |
+| TC07 | P0 / blocked (plan only) | Real successful authentication requires an authorized test account/environment and approved MFA flow |
 
-TC07 is documented rather than reported as passed or silently skipped. It requires authorized test credentials and a supported MFA flow in a designated environment. TC04 validates the client UI; it is not an assertion about server-side authentication. TC01 stops before submitting an application, and its renewal link assertion checks its target, not the external form's availability.
+## CI and evidence
 
-### Scope and risk
+GitHub Actions workflow `Playwright public smoke` is manually triggered and runs all seven public tests. It uses `npm ci`, installs Chromium, type-checks, runs tests with one worker and publishes an HTML report even on failure. `npm run test:smoke` runs only the smoke subset.
 
-Prioritize service discovery and entry to identity over decorative content, dynamic news, exhaustive link crawling and all browser/language combinations. Accessibility and mobile coverage are important follow-up work; visual checks alone do not establish accessibility compliance. No load testing, real ID numbers, real credentials, OTP requests, account changes or government form submissions. Public pages/search index and identity service may change or block automated traffic; a passing suite cannot be guaranteed. Check the HTML report if a test fails and distinguish site failure from selector/environment failure.
+The initial CI run of the earlier six-case version failed on public page availability, missing service heading and the optional MyGov landing screen (see REASONING.md). The landing-screen handling has since been corrected. The revised suite's local type check and test enumeration are not evidence of a green live run. If the real site returns a non-success status, changes, or requires a security challenge, report it rather than bypass it.
 
-### Test evidence
-
-The public paths and locator labels were explored in a browser on 2026-12-15. The actual standalone suite must be run in the target environment; a blocked network, CAPTCHA or changed site should surface as a failure rather than be bypassed. Artifacts are generated only for public pages and synthetic data.
+No production form submissions, real IDs, passwords, OTP requests, or load testing. TC04 checks the client validation message, not server-side credential authentication. TC01 verifies the renewal link, not submission of a government application.
