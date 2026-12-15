@@ -1,6 +1,8 @@
 name: Playwright public smoke
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   regression:
     runs-on: ubuntu-latest
@@ -10,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npm test
