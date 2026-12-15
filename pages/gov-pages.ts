@@ -14,7 +14,7 @@ export class HomePage {
   get loginLink() { return this.page.getByRole('link', { name: 'כניסה לאזור האישי הממשלתי' }); }
   async open() {
     const response = await this.page.goto('/he', { waitUntil: 'domcontentloaded' });
-    expect(response?.ok(), 'Gov.il home document should return a successful status').toBeTruthy();
+    expect(response?.ok(), `Gov.il home document failed: HTTP ${response?.status() ?? 'no response'} at ${this.page.url()}`).toBeTruthy();
     await expect(this.search).toBeVisible();
   }
   async searchSportsService() {
@@ -23,6 +23,14 @@ export class HomePage {
   }
   async openLogin() {
     await this.loginLink.click();
+    // A clean session may show the my.gov.il landing page before identity.
+    // Previously visited sessions can redirect directly to login.gov.il.
+    const landing = this.page.getByRole('button', { name: /להזדהות וכניסה/ });
+    const identityHeading = this.page.getByRole('heading', { name: 'הזדהות וכניסה לשירות מבוקש', level: 1 });
+    await expect(landing.or(identityHeading)).toBeVisible({ timeout: 45_000 });
+    if (await landing.isVisible()) {
+      await landing.click();
+    }
     await expect(this.page).toHaveURL(/^https:\/\/login\.gov\.il\//, { timeout: 45_000 });
   }
 }
