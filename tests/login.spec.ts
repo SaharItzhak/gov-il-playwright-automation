@@ -20,6 +20,7 @@ test('TC04 @severity:medium @priority:medium short and checksum-invalid national
   for (const syntheticInput of SHORT_IDS) {
     await test.step(`Validate an ID with ${syntheticInput.length} digit(s)`, async () => {
       await login.identity.fill(syntheticInput);
+      await expect(login.identity).toHaveValue(syntheticInput);
       await login.identity.press('Tab');
       await expect(login.shortIdError).toBeVisible();
       await expect(login.submit).toBeDisabled();
@@ -27,6 +28,7 @@ test('TC04 @severity:medium @priority:medium short and checksum-invalid national
   }
   await test.step('Reject a nine-digit ID with an invalid checksum', async () => {
     await login.identity.fill(INVALID_CHECKSUM_ID);
+    await expect(login.identity).toHaveValue(INVALID_CHECKSUM_ID);
     await login.identity.press('Tab');
     await expect(login.shortIdError).toBeHidden();
     await expect(login.invalidIdError).toBeVisible();
