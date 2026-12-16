@@ -3,6 +3,8 @@ import { SPORT_SERVICE, SEARCH_QUERY } from '../data/test-data';
 
 export class HomePage {
   constructor(readonly page: Page) {}
+  get languageMenu() { return this.page.getByRole('button', { name: 'בחירת שפה', exact: true }); }
+  get englishOption() { return this.page.getByRole('link', { name: 'English', exact: true }); }
   get search() { return this.page.getByRole('combobox', { name: 'שדה חיפוש' }); }
   get suggestions() { return this.page.getByRole('listbox').filter({ hasText: SPORT_SERVICE }); }
   get sportsSuggestion() { return this.suggestions.getByText(SPORT_SERVICE, { exact: true }); }
