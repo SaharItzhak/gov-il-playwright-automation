@@ -1,57 +1,62 @@
 # Gov.il Playwright Automation
 
-A TypeScript + Playwright read-only regression suite covering eight executable public test cases. It uses Page Objects, a typed test fixture, isolated browser contexts, web-first assertions, named steps, configurable parallel workers (default: one) and zero retries.
+TypeScript + Playwright regression suite: **11 test cases, 10 executable and 1 explicitly skipped (blocked)**. Public navigation and client-side checks only; no credentials or government form submissions. See [REASONING.md](REASONING.md) for risk-based selection, manual evidence, limitations and deferred coverage.
 
-**See [REASONING.md](REASONING.md) for the full risk-based test plan, why each case was chosen, deferred scenarios, design decisions and current execution limitations.**
+## Run locally
 
-## Run locally (Windows / macOS / Linux)
-
-Install Node.js 20+ and Git, then:
+When authorized access to the site is available, install Node.js 20+ and run:
 
 ```bash
 npm ci
 npx playwright install chromium
 npm run typecheck
+npx playwright test --list
 npm test
 ```
 
-For initial troubleshooting use `npm run test:headed` to watch in the browser. Use `npm run test:ui` for interactive mode, `npm run test:smoke` for critical smoke flows, and `npm run report` for HTML results. Run one case with `npx playwright test --grep TC04 --headed`.
+`npm run test:headed` shows the browser; `npm run test:ui` provides interactive mode; `npm run test:smoke` runs critical smoke flows; `npm run report` opens the HTML report.
 
-## Parallel execution and project layout
-
-Each test has its own browser context, page and Page Object instances. Tests are read-only and have no ordering dependencies; no locks are necessary for the current scenarios. The remote public service is shared, so the default is a conservative single worker while access is blocked, not a load test.
+Filter by test ID or explicit severity/priority:
 
 ```bash
-npx playwright test --workers=1
-npx playwright test --workers=2
+npx playwright test --grep TC04
+npx playwright test --grep @priority:high
+npx playwright test --grep @severity:critical
+npx playwright test --grep @smoke
 ```
 
-Set the `WORKERS` environment variable or use the Playwright CLI flag to override the default. Only increase concurrency after measuring stability and within the site's approved usage limits.
+Severity = potential impact of failure; priority = urgency of coverage. They are separate project conventions, not measured production statistics.
 
-- `tests/`: feature-focused specs (home, search, directory, login)
-- `pages/`: one Page Object per page
-- `fixtures/test.fixture.ts`: per-test setup
-- `utils/network.ts`: document navigation failure diagnostics
-- `data/test-data.ts`: shared values and synthetic inputs
+## Parallel execution
 
-## Executable scope
+Each test owns its Playwright context, page and Page Objects; scenarios are independent and read-only. The remote public service is shared. Default is one worker while access remains blocked; configure WORKERS or use `--workers=2` after access has been authorized and stability measured. Zero retries. No load testing.
 
-| ID | Priority | Expected outcome |
-|---|---|---|
-| TC01 | P0 | Search leads to the correct sports-driving license renewal service |
-| TC02 | P0 | MyGov leads to the national identity form; empty submission disabled |
-| TC03 | P1 | Directory filtering leads to the correct ministry |
-| TC04 | P1 | Short IDs and a nine-digit checksum-invalid ID show distinct validation messages |
-| TC05 | P1 | Essential home controls and services menu are usable |
-| TC06 | P2 | Clear query and search again |
-| TC08 | P1 | Nonexistent directory query returns no results; clearing restores results |
-| TC09 | P1 | English language selection changes the URL and core controls to English |
-| TC07 | P0 / blocked (plan only) | Real successful authentication requires an authorized test account/environment and approved MFA flow |
+## Project layout
 
-## CI and evidence
+- `tests/`: home, search, ministry directory, login and service integration specs
+- `pages/`: page objects, navigations and semantic locators
+- `fixtures/test.fixture.ts`: isolated homepage setup
+- `utils/network.ts`: failed document navigation diagnostics
+- `data/test-data.ts`: shared synthetic input and service data
 
-GitHub Actions workflow `Playwright public smoke` is manually triggered and runs all eight public tests. It uses `npm ci`, installs Chromium, type-checks, runs tests with one worker by default and publishes an HTML report even on failure. `npm run test:smoke` runs only the smoke subset.
+## Test inventory
 
-The initial CI run of the earlier six-case version failed on public page availability, missing service heading and the optional MyGov landing screen (see REASONING.md). The landing-screen handling has since been corrected. The revised suite's local type check and test enumeration are not evidence of a green live run. A subsequent local run by the user displayed `Sorry, you have been blocked`; this is an observed access blocker, not a green test run. The exact security policy is unconfirmed. Stop live runs until authorized automation access is available. If the real site returns a non-success status, changes, or requires a security challenge, report it rather than bypass it.
+| ID | Severity | Priority | Scope |
+|---|---|---|---|
+| TC01 | High | High | Find online tax coordination via public search and verify correct service and CTA |
+| TC02 | Critical | High | Government personal area leads to national identity form; empty submission disabled |
+| TC03 | High | High | Filter government directory and open correct ministry |
+| TC04 | Medium | Medium | Short IDs and full-length checksum-invalid input show distinct client validation |
+| TC05 | High | High | Essential home controls and services menu |
+| TC06 | Medium | Medium | Clear tax search and search again |
+| TC07 | Critical | High | Authorized successful login; explicitly skipped, blocked by missing test account/environment/MFA |
+| TC08 | Medium | Medium | Empty directory result and recovery |
+| TC09 | High | Medium | English language switch and translated controls |
+| TC10 | High | High | Direct entry to urgent lost-passport instructions and consular/declaration links; known malformed href observed |
+| TC11 | High | High | Open tax service directly, follow CTA to new tab, verify tax identity form; no credentials |
 
-No production form submissions, real IDs, passwords, OTP requests, or load testing. TC04 checks client validation messages (including a checksum-invalid nine-digit input, never submitted), not server-side credential authentication. TC01 verifies the renewal link, not submission of a government application.
+## Evidence and CI
+
+GitHub Actions is manually triggered; installs dependencies/browser, typechecks, runs all listed tests and uploads an HTML report. The original CI run failed; a subsequent local run showed `Sorry, you have been blocked`. Stop live runs until authorized automation access is available. Do not bypass controls or disguise failures.
+
+On 2026-12-16, interactive browser exploration confirmed the tax search result, tax service CTA and its new-tab identity form, lost-passport instructions and a duplicated absolute URL in the consular contact link. TC10 deliberately asserts the correct link structure; it may fail until the defect is corrected. Whether the duplicate causes a functional navigation failure is not established. Interactive exploration and successful typechecking/test discovery do not constitute a passing Playwright run. See REASONING.md for full context.
