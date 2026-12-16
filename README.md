@@ -1,6 +1,6 @@
 # Gov.il Playwright Automation
 
-A TypeScript + Playwright read-only regression suite covering seven public user journeys. It uses Page Objects, a typed test fixture, isolated browser contexts, web-first assertions, named steps, configurable parallel workers (default: one) and zero retries.
+A TypeScript + Playwright read-only regression suite covering eight executable public test cases. It uses Page Objects, a typed test fixture, isolated browser contexts, web-first assertions, named steps, configurable parallel workers (default: one) and zero retries.
 
 **See [REASONING.md](REASONING.md) for the full risk-based test plan, why each case was chosen, deferred scenarios, design decisions and current execution limitations.**
 
@@ -41,16 +41,17 @@ Set the `WORKERS` environment variable or use the Playwright CLI flag to overrid
 | TC01 | P0 | Search leads to the correct sports-driving license renewal service |
 | TC02 | P0 | MyGov leads to the national identity form; empty submission disabled |
 | TC03 | P1 | Directory filtering leads to the correct ministry |
-| TC04 | P1 | Short synthetic IDs of 1, 3 and 8 digits show validation |
+| TC04 | P1 | Short IDs and a nine-digit checksum-invalid ID show distinct validation messages |
 | TC05 | P1 | Essential home controls and services menu are usable |
 | TC06 | P2 | Clear query and search again |
 | TC08 | P1 | Nonexistent directory query returns no results; clearing restores results |
+| TC09 | P1 | English language selection changes the URL and core controls to English |
 | TC07 | P0 / blocked (plan only) | Real successful authentication requires an authorized test account/environment and approved MFA flow |
 
 ## CI and evidence
 
-GitHub Actions workflow `Playwright public smoke` is manually triggered and runs all seven public tests. It uses `npm ci`, installs Chromium, type-checks, runs tests with one worker by default and publishes an HTML report even on failure. `npm run test:smoke` runs only the smoke subset.
+GitHub Actions workflow `Playwright public smoke` is manually triggered and runs all eight public tests. It uses `npm ci`, installs Chromium, type-checks, runs tests with one worker by default and publishes an HTML report even on failure. `npm run test:smoke` runs only the smoke subset.
 
 The initial CI run of the earlier six-case version failed on public page availability, missing service heading and the optional MyGov landing screen (see REASONING.md). The landing-screen handling has since been corrected. The revised suite's local type check and test enumeration are not evidence of a green live run. A subsequent local run by the user displayed `Sorry, you have been blocked`; this is an observed access blocker, not a green test run. The exact security policy is unconfirmed. Stop live runs until authorized automation access is available. If the real site returns a non-success status, changes, or requires a security challenge, report it rather than bypass it.
 
-No production form submissions, real IDs, passwords, OTP requests, or load testing. TC04 checks the client validation message, not server-side credential authentication. TC01 verifies the renewal link, not submission of a government application.
+No production form submissions, real IDs, passwords, OTP requests, or load testing. TC04 checks client validation messages (including a checksum-invalid nine-digit input, never submitted), not server-side credential authentication. TC01 verifies the renewal link, not submission of a government application.
