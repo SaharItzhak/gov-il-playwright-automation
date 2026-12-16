@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { TAX_PATH, TAX_SERVICE } from '../data/test-data';
+import { requireSuccessfulDocument } from '../utils/network';
 
 export class ServicePage {
   constructor(readonly page: Page) {}
@@ -9,11 +10,11 @@ export class ServicePage {
   get taxLink() { return this.page.getByRole('link', { name: 'לעריכת תיאום מס', exact: true }).first(); }
   async openTaxService() {
     const response = await this.page.goto(TAX_PATH, { waitUntil: 'domcontentloaded' });
-    expect(response?.ok(), `Tax service document failed: HTTP ${response?.status() ?? 'no response'}`).toBeTruthy();
+    await requireSuccessfulDocument(this.page, response);
     await this.expectTaxService();
   }
   async expectTaxService() {
-    await expect(this.page).toHaveURL(/\/service\/tax-coordination-online(?:[?#]|$)/);
+    await expect(this.page).toHaveURL(/\/service\/tax-coordination-online\/?(?:[?#]|$)/);
     await expect(this.heading).toBeVisible();
     await expect(this.description).toBeVisible();
     await expect(this.page.getByRole('heading', { name: 'רשות המסים בישראל', exact: true })).toBeVisible();
