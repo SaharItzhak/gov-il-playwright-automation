@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/test.fixture';
 import { LoginPage } from '../pages/login.page';
 import { SHORT_IDS, INVALID_CHECKSUM_ID } from '../data/test-data';
 
-test('TC02 @smoke @P0 personal area redirects to the national identity form', async ({ page, home }) => {
+test('TC02 @smoke @severity:critical @priority:high personal area redirects to the national identity form', async ({ page, home }) => {
   await test.step('Navigate via MyGov to the identity service', () => home.openLogin());
   await test.step('Verify controls and prevent an empty submission', async () => {
     const login = new LoginPage(page);
@@ -12,7 +12,7 @@ test('TC02 @smoke @P0 personal area redirects to the national identity form', as
   });
 });
 
-test('TC04 @P1 short and checksum-invalid national IDs are rejected without submitting credentials', async ({ page, home }) => {
+test('TC04 @severity:medium @priority:medium short and checksum-invalid national IDs are rejected without submitting credentials', async ({ page, home }) => {
   const login = new LoginPage(page);
   await home.openLogin();
   await login.expectForm();
@@ -36,4 +36,14 @@ test('TC04 @P1 short and checksum-invalid national IDs are rejected without subm
   // proof of ID validation when the password is also empty.
 });
 
-// TC07: successful authentication is a documented blocked scenario (REASONING.md).
+// Explicit planned scenario: no account, no approved MFA or test environment.
+test.skip('TC07 @blocked @severity:critical @priority:high successful identity authentication', {
+  annotation: {
+    type: 'blocked',
+    description: 'Requires an authorized test identity, a designated environment and approved MFA. See REASONING.md.',
+  },
+}, async () => {
+  // Planned steps: authenticate with the dedicated identity, complete approved MFA,
+  // then assert the correct authenticated account and personal area.
+  // Never submit credentials in this public production suite.
+});
