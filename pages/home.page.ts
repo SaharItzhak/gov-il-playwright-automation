@@ -1,13 +1,13 @@
 import { expect, type Page } from '@playwright/test';
-import { SPORT_SERVICE, SEARCH_QUERY } from '../data/test-data';
+import { TAX_SERVICE, SEARCH_QUERY } from '../data/test-data';
 
 export class HomePage {
   constructor(readonly page: Page) {}
   get languageMenu() { return this.page.getByRole('button', { name: 'בחירת שפה', exact: true }); }
   get englishOption() { return this.page.getByRole('link', { name: 'English', exact: true }); }
   get search() { return this.page.getByRole('combobox', { name: 'שדה חיפוש' }); }
-  get suggestions() { return this.page.getByRole('listbox').filter({ hasText: SPORT_SERVICE }); }
-  get sportsSuggestion() { return this.suggestions.getByText(SPORT_SERVICE, { exact: true }); }
+  get suggestions() { return this.page.getByRole('listbox').filter({ hasText: TAX_SERVICE }); }
+  get taxSuggestion() { return this.suggestions.getByText(TAX_SERVICE, { exact: true }); }
   get servicesMenu() { return this.page.getByRole('button', { name: 'שירותים', exact: true }); }
   get allServicesLink() { return this.page.getByRole('link', { name: 'לכל השירותים', exact: true }); }
   get clearSearch() { return this.page.getByRole('button', { name: 'יש לנקות שדה חיפוש' }); }
@@ -18,9 +18,9 @@ export class HomePage {
     expect(response?.ok(), `Gov.il home document failed: HTTP ${response?.status() ?? 'no response'} at ${this.page.url()}`).toBeTruthy();
     await expect(this.search).toBeVisible();
   }
-  async searchSportsService() {
+  async searchTaxService() {
     await this.search.fill(SEARCH_QUERY);
-    await expect(this.sportsSuggestion).toBeVisible();
+    await expect(this.taxSuggestion).toBeVisible();
   }
   async openLogin() {
     await this.loginLink.click();
