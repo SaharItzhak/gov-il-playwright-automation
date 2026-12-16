@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/test.fixture';
 
-test('TC05 @smoke @P1 essential home page controls are usable', async ({ page, home }) => {
+test('TC05 @smoke @severity:high @priority:high essential home page controls are usable', async ({ page, home }) => {
   await test.step('Verify core controls and link destinations', async () => {
     await expect(home.search).toBeEditable();
     await expect(home.servicesMenu).toBeVisible();
@@ -21,7 +21,7 @@ test('TC05 @smoke @P1 essential home page controls are usable', async ({ page, h
   });
 });
 
-test('TC09 @P1 switch the homepage to English', async ({ page, home }) => {
+test('TC09 @severity:high @priority:medium switch the homepage to English', async ({ page, home }) => {
   await test.step('Select English from the language menu', async () => {
     await home.languageMenu.click();
     await expect(home.englishOption).toBeVisible();
