@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { LOST_PASSPORT_PATH } from '../data/test-data';
+import { requireSuccessfulDocument } from '../utils/network';
 
 const SECTION = 'הנפקת מסמכי נסיעה בעקבות אובדן, גניבה או השחתה';
 
@@ -12,8 +13,8 @@ export class PassportPage {
   get declaration() { return this.panel.getByRole('link', { name: 'הצהרה על אבדן, גנבה או השחתה של דרכון', exact: true }); }
   async open() {
     const response = await this.page.goto(LOST_PASSPORT_PATH, { waitUntil: 'domcontentloaded' });
-    expect(response?.ok(), `Passport service document failed: HTTP ${response?.status() ?? 'no response'}`).toBeTruthy();
-    await expect(this.page).toHaveURL(/\/service\/issuing_and_extending_travel_documents(?:[?#]|$)/);
+    await requireSuccessfulDocument(this.page, response);
+    await expect(this.page).toHaveURL(/\/service\/issuing_and_extending_travel_documents\/?(?:[?#]|$)/);
     await expect(this.heading).toBeVisible();
     await expect(this.lossSection).toBeVisible();
   }
