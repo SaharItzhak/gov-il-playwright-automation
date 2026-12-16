@@ -1,16 +1,27 @@
 import { expect, type Page } from '@playwright/test';
-import { SPORT_SERVICE } from '../data/test-data';
+import { TAX_PATH, TAX_SERVICE } from '../data/test-data';
 
 export class ServicePage {
   constructor(readonly page: Page) {}
-  get heading() { return this.page.getByRole('heading', { name: SPORT_SERVICE, exact: true, level: 1 }); }
-  get description() { return this.page.getByRole('heading', { name: /שירות זה מאפשר לבעלי רישיון לנהיגה ספורטיבית/ }); }
-  get renewalLink() { return this.page.getByRole('link', { name: 'לחידוש הרישיון', exact: true }); }
-  async expectSportsService() {
-    await expect(this.page).toHaveURL(/\/service\/sport_driving_license_renewal_application(?:[?#]|$)/);
+  get heading() { return this.page.getByRole('heading', { name: TAX_SERVICE, exact: true, level: 1 }); }
+  get description() { return this.page.getByRole('heading', { name: /שירות זה מאפשר לשכירים או לבעלי עסק זעיר לבצע תיאום מס/ }); }
+  // The service page contains duplicate CTAs; the first is the primary action.
+  get taxLink() { return this.page.getByRole('link', { name: 'לעריכת תיאום מס', exact: true }).first(); }
+  async openTaxService() {
+    const response = await this.page.goto(TAX_PATH, { waitUntil: 'domcontentloaded' });
+    expect(response?.ok(), `Tax service document failed: HTTP ${response?.status() ?? 'no response'}`).toBeTruthy();
+    await this.expectTaxService();
+  }
+  async expectTaxService() {
+    await expect(this.page).toHaveURL(/\/service\/tax-coordination-online(?:[?#]|$)/);
     await expect(this.heading).toBeVisible();
     await expect(this.description).toBeVisible();
-    await expect(this.renewalLink).toBeVisible();
-    await expect(this.renewalLink).toHaveAttribute('href', /^https:\/\/dxforms\.most\.gov\.il\//);
+    await expect(this.page.getByRole('heading', { name: 'רשות המסים בישראל', exact: true })).toBeVisible();
+    await expect(this.taxLink).toBeVisible();
+    await expect(this.taxLink).toHaveAttribute('href', /^https:\/\/secapp\.taxes\.gov\.il\/shTeumMas\/?$/i);
+  }
+  async openTaxIdentity(): Promise<Page> {
+    const [popup] = await Promise.all([this.page.waitForEvent('popup'), this.taxLink.click()]);
+    return popup;
   }
 }
