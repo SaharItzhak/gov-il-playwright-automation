@@ -18,8 +18,8 @@ test('TC06 @severity:medium @priority:medium clear search and search again', asy
   await test.step('Clear the query and remove stale suggestions', async () => {
     await home.clearSearch.click();
     await expect(home.search).toHaveValue('');
-    // A recent-history list may remain; the query suggestion must disappear.
-    await expect(home.taxSuggestion).toBeHidden();
+    // History may legitimately show the same title; only live results must disappear.
+    await expect(home.suggestions).toBeHidden();
   });
   await test.step('Search again successfully', () => home.searchTaxService());
 });
