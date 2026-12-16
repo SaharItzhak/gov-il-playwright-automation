@@ -1,11 +1,18 @@
 import { test as base } from '@playwright/test';
 import { HomePage } from '../pages/home.page';
-import { attachNavigationDiagnostics } from '../utils/network';
+import { observeNavigation } from '../utils/network';
 
-// Built-in page/context fixtures isolate browser state for each test.
-export const test = base.extend<{ home: HomePage }>({
+// Per-test BrowserContext; monitor every page/popup, without shared mutable state.
+export const test = base.extend<{ home: HomePage; navigationDiagnostics: void }>({
+  navigationDiagnostics: [async ({ context }, use, testInfo) => {
+    const dispose = observeNavigation(context, testInfo);
+    try {
+      await use();
+    } finally {
+      await dispose();
+    }
+  }, { auto: true }],
   home: async ({ page }, use) => {
-    attachNavigationDiagnostics(page);
     const home = new HomePage(page);
     await test.step('Open Gov.il home page', () => home.open());
     await use(home);
