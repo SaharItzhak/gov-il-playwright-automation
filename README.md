@@ -29,7 +29,7 @@ Severity = potential impact of failure; priority = urgency of coverage. They are
 
 ## Parallel execution
 
-Each test owns its Playwright context, page and Page Objects; scenarios are independent and read-only. The remote public service is shared. Default is one worker while access remains blocked; configure WORKERS or use `--workers=2` after access has been authorized and stability measured. Zero retries. No load testing.
+Each test owns its Playwright context, page and Page Objects; scenarios are independent and read-only. The remote public service is shared. Default is two workers; configure WORKERS or run `--workers=1` to isolate failures. Only run against authorized access and raise concurrency after measuring stability. Zero retries. No load testing.
 
 ## Project layout
 
@@ -57,6 +57,21 @@ Each test owns its Playwright context, page and Page Objects; scenarios are inde
 
 ## Evidence and CI
 
-GitHub Actions is manually triggered; installs dependencies/browser, typechecks, runs all listed tests and uploads an HTML report. The original CI run failed; a subsequent local run showed `Sorry, you have been blocked`. Stop live runs until authorized automation access is available. Do not bypass controls or disguise failures.
+GitHub Actions is manually triggered with a worker choice (1 or 2); installs dependencies/browser, typechecks, runs the suite and uploads HTML report and test-result artifacts. Workflow concurrency avoids simultaneous CI runs. The original CI run failed; a subsequent local run showed `Sorry, you have been blocked`. Stop live runs until authorized automation access is available. Do not bypass controls or disguise failures.
 
 On 2026-12-16, interactive browser exploration confirmed the tax search result, tax service CTA and its new-tab identity form, lost-passport instructions and a duplicated absolute URL in the consular contact link. TC10 deliberately asserts the correct link structure; it may fail until the defect is corrected. Whether the duplicate causes a functional navigation failure is not established. Interactive exploration and successful typechecking/test discovery do not constitute a passing Playwright run. See REASONING.md for full context.
+
+### Troubleshooting the reported 7 failures
+
+The user's run reported 7 failed, 3 passed, 1 skipped. The individual error details/trace were not provided, so the exact root cause of each failure cannot be established. TC10 retains the real malformed-link assertion. TC06 now scopes only the anonymous live-search listbox: interactive browser exploration confirmed the named history listbox may contain the same service title after clearing. Directory filtering, recovery, ministry navigation and English controls were also reconfirmed interactively. No selectors are loosened merely to get a green report.
+
+Each isolated context logs main-document navigation responses for all pages/popups. On an unexpected result, the `document-navigation` attachment reports HTTP status and URL path (no query strings). Direct navigations report ACCESS_BLOCKED or DOCUMENT_FAILED distinctly. Traces and screenshots remain enabled. Retry count remains zero. For troubleshooting after approved access, use:
+
+```bash
+npx playwright test --grep TC06 --workers=1 --headed
+npx playwright show-report
+```
+
+Then inspect failure messages and attachments before running the rest. Two workers are supported and configured, not yet verified in an end-to-end live run.
+
+Infrastructure verification: a temporary browser-free runner probe passed 4/4 tests with two distinct worker processes. TC07 was separately verified as skipped. A temporary offline browser mock attempt could not start Chromium because the executable binary was missing in the execution environment; no public requests were made. Browser parallel stability and the full live suite remain unverified.
