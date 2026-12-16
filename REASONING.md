@@ -22,7 +22,7 @@ The assignment requests central public Gov.il flows (navigation, search, element
 | TC03 | High / High | Government directory filter shows Culture and Sport, excludes unrelated ministry, opens correct ministry. Independent discovery mechanism. | Public read-only. |
 | TC04 | Medium / Medium | Enter 1, 3 and 8 digits, then 123456789; verify distinct short-ID and checksum-invalid messages. Efficiently reuse one isolated form. | Exact messages observed interactively. No real identity or login request. Disabled button alone doesn't prove validation. |
 | TC05 | High / High | Essential controls available, services menu opens and expected link is present. Meaningful smoke test rather than exhaustive link presence. | Public read-only; no assertion all links work. |
-| TC06 | Medium / Medium | Search for tax coordination, clear, ensure stale suggestion disappears, search again. Covers component state reset without a reload. | Adapted from original sports search; exact new clear/re-search sequence not reverified in packaged run. |
+| TC06 | Medium / Medium | Search for tax coordination, clear, ensure stale suggestion disappears, search again. Covers component state reset without a reload. | Adapted from original sports search; the tax clear/re-search sequence was reconfirmed interactively; distinguish live suggestions from legitimate named history. Not verified in packaged run. |
 | TC07 | Critical / High | Dedicated test user logs in, completes approved MFA if required, and sees correct identity and personal area. Required authentication coverage, not equivalent to opening a form. | Explicitly skipped with blocked annotation in login.spec.ts. Need approved environment, test identity and MFA method. Never counted as pass. |
 | TC08 | Medium / Medium | Search directory for nonexistent organization, then clear and verify recovery. Negative search and state recovery. | Empty list was observed; no mandatory no-results text assumed. |
 | TC09 | High / Medium | Select English; check /en, editable search, services and personal-area controls. URL alone cannot establish translation. | Interactive UI verified; not full localization. |
@@ -55,11 +55,17 @@ The assignment requests central public Gov.il flows (navigation, search, element
 
 - TypeScript, semantic locators, web-first assertions, named steps.
 - Feature specs, reusable Page Objects, typed homepage fixture and shared data. Direct service scenarios don't depend on homepage.
-- Isolated per-test context/page; explicit capture of popup; cleanup via finally. No shared mutable business data and no locks needed.
-- Fully parallel capable, configurable workers; default one while public access is blocked. No retries. Manual CI; low-volume permitted usage, no load.
-- Screenshot, trace and HTML report; navigation diagnostics exclude query strings. Tags separate severity and priority; @smoke covers TC01/02/05/11.
+- Isolated per-test context/page; explicit capture of popup; per-test context owns cleanup and preserves popup for failure evidence. No shared mutable business data and no locks needed.
+- Fully parallel capable, configurable workers; default two; use one for troubleshooting; do not run while access is blocked. No retries. Manual CI; low-volume permitted usage, no load.
+- Screenshot, trace and HTML report; context-wide navigation diagnostics exclude query strings and attach document status/path on unexpected outcomes. Direct navigations distinguish access blocks and HTTP failures. Tags separate severity and priority; @smoke covers TC01/02/05/11.
 - Do not classify an actual product regression as access blocking, nor count an intentionally skipped scenario as a pass.
 
 ## Execution evidence
 
 Interactive exploration on Dec 15 and 16, 2026 verified original public interactions, English, invalid nine-digit ID, tax suggestions and service handoff, passport accordion and duplicated href. Typechecking and test enumeration are local build/discovery checks, not E2E execution. Initial GitHub Actions run 49634241977 failed; later local run showed "Sorry, you have been blocked". The exact security policy is unconfirmed. Stop automated live runs until access is authorized. No bypass, no hidden failures or retries. Once authorized, compare traces and HTTP status, and confirm the current suite under controlled conditions before declaring it green.
+
+### Follow-up after the user-reported local run
+
+User reported seven failures (TC03, TC08, TC09, TC04, TC01, TC06, TC10), three passes and one skipped. The summary does not expose individual failure causes. Manual reinspection reconfirmed directory filtering and recovery, ministry page, English switch and tax search. It exposed a test-design issue: the named browsing-history listbox can contain the same service title after clear. The updated locator targets the anonymous live suggestions listbox, so history is not mistaken for stale live results. Directory locators are scoped to the article; expected URL patterns accept an optional trailing slash; input values are asserted before downstream output. Live tests retain meaningful assertions, including the observed malformed consular href. Context-level diagnostics preserve failure evidence, including popups. Configurable two-worker default, zero retries and explicit failure evidence are intentional; no claim of live success without the full report.
+
+Verification of the follow-up changes: TypeScript and discovery of all 11 tests passed; TC07 actually reported skipped. Four temporary browser-free probes passed using two distinct worker processes. An offline browser mock attempt failed at browser launch because the local Chromium executable was missing; it did not contact Gov.il. No claim of a passing browser suite or confirmed resolution of all seven user failures without their detailed report.
