@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/test.fixture';
 import { DepartmentsPage } from '../pages/departments.page';
 import { SPORT_MINISTRY, MISSING_MINISTRY } from '../data/test-data';
 
-test('TC03 @P1 filter the government directory and open the culture ministry', async ({ page, home }) => {
+test('TC03 @severity:high @priority:high filter the government directory and open the culture ministry', async ({ page, home }) => {
   const departments = new DepartmentsPage(page);
   await home.ministriesLink.click();
   await departments.expectList();
@@ -18,7 +18,7 @@ test('TC03 @P1 filter the government directory and open the culture ministry', a
   });
 });
 
-test('TC08 @P1 directory search with no matches recovers when cleared', async ({ page, home }) => {
+test('TC08 @severity:medium @priority:medium directory search with no matches recovers when cleared', async ({ page, home }) => {
   const departments = new DepartmentsPage(page);
   await home.ministriesLink.click();
   await departments.expectList();
