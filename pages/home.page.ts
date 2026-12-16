@@ -1,12 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 import { TAX_SERVICE, SEARCH_QUERY } from '../data/test-data';
+import { requireSuccessfulDocument } from '../utils/network';
 
 export class HomePage {
   constructor(readonly page: Page) {}
   get languageMenu() { return this.page.getByRole('button', { name: 'בחירת שפה', exact: true }); }
   get englishOption() { return this.page.getByRole('link', { name: 'English', exact: true }); }
   get search() { return this.page.getByRole('combobox', { name: 'שדה חיפוש' }); }
-  get suggestions() { return this.page.getByRole('listbox').filter({ hasText: TAX_SERVICE }); }
+  // Live suggestions have no accessible name. The named history listbox may
+  // contain the same service title and must not be mistaken for search results.
+  get suggestions() { return this.page.getByRole('listbox', { name: '', exact: true }); }
   get taxSuggestion() { return this.suggestions.getByText(TAX_SERVICE, { exact: true }); }
   get servicesMenu() { return this.page.getByRole('button', { name: 'שירותים', exact: true }); }
   get allServicesLink() { return this.page.getByRole('link', { name: 'לכל השירותים', exact: true }); }
@@ -15,11 +18,12 @@ export class HomePage {
   get loginLink() { return this.page.getByRole('link', { name: 'כניסה לאזור האישי הממשלתי' }); }
   async open() {
     const response = await this.page.goto('/he', { waitUntil: 'domcontentloaded' });
-    expect(response?.ok(), `Gov.il home document failed: HTTP ${response?.status() ?? 'no response'} at ${this.page.url()}`).toBeTruthy();
-    await expect(this.search).toBeVisible();
+    await requireSuccessfulDocument(this.page, response);
+    await expect(this.search).toBeEditable();
   }
   async searchTaxService() {
     await this.search.fill(SEARCH_QUERY);
+    await expect(this.search).toHaveValue(SEARCH_QUERY);
     await expect(this.taxSuggestion).toBeVisible();
   }
   async openLogin() {
