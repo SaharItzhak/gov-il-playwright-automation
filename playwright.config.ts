@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const workers = Number(process.env.WORKERS ?? '1');
+const workers = Number(process.env.WORKERS ?? '2');
 if (!Number.isSafeInteger(workers) || workers < 1) {
   throw new Error('WORKERS must be a positive integer');
 }
@@ -8,10 +8,10 @@ if (!Number.isSafeInteger(workers) || workers < 1) {
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  workers, // Conservative default while public site access is blocked; configurable.
+  workers, // Configurable; keep public-site concurrency low.
   retries: 0, // Surface failures rather than masking them.
-  timeout: 60_000,
-  expect: { timeout: 15_000 },
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'https://www.gov.il',
