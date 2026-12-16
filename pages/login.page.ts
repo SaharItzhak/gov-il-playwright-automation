@@ -7,6 +7,7 @@ export class LoginPage {
   get password() { return this.page.getByLabel('סיסמה', { exact: true }); }
   get submit() { return this.page.getByRole('button', { name: 'כניסה', exact: true }); }
   get shortIdError() { return this.page.getByText('המספר קצר מדי, בתעודת זהות יש 9 ספרות', { exact: true }); }
+  get invalidIdError() { return this.page.getByText('מספר הזהות לא תקין, כדאי לנסות שוב', { exact: true }); }
   async expectForm() {
     await expect(this.heading).toBeVisible();
     await expect(this.identity).toBeEditable();
