@@ -1,12 +1,25 @@
 name: Playwright public smoke
 on:
   workflow_dispatch:
+    inputs:
+      workers:
+        description: 'Concurrent test workers (authorized public-site access only)'
+        type: choice
+        options:
+          - '1'
+          - '2'
+        default: '2'
 permissions:
   contents: read
+concurrency:
+  group: govil-public-tests
+  cancel-in-progress: false
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      WORKERS: ${{ inputs.workers }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,5 +33,7 @@ jobs:
         if: always()
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7
